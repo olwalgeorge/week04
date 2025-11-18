@@ -1,0 +1,182 @@
+/* Board styles */
+.board {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.board h1 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+.game-info {
+    margin: 20px 0;
+    text-align: center;
+    font-size: 1.2em;
+}
+
+.player-indicator {
+    font-weight: bold;
+    padding: 5px 15px;
+    border-radius: 5px;
+}
+
+.player-1 {
+    color: #e74c3c;
+    background-color: #fadbd8;
+}
+
+.player-2 {
+    color: #f39c12;
+    background-color: #fef5e7;
+}
+
+.winner-message {
+    color: #27ae60;
+    font-size: 1.5em;
+    font-weight: bold;
+    margin: 10px 0;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.game-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.game-board {
+    display: flex;
+    gap: 5px;
+    background-color: #3498db;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.drop-button {
+    width: 60px;
+    height: 40px;
+    background-color: #2ecc71;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.2em;
+    transition: all 0.2s;
+}
+
+.drop-button:hover:not(:disabled) {
+    background-color: #27ae60;
+    transform: translateY(-2px);
+}
+
+.drop-button:disabled {
+    background-color: #95a5a6;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.cell {
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    border-radius: 50%;
+    transition: all 0.3s;
+    border: 3px solid #2980b9;
+}
+
+.cell.player-1 {
+    background-color: #e74c3c;
+    animation: dropIn 0.3s ease-out;
+}
+
+.cell.player-2 {
+    background-color: #f39c12;
+    animation: dropIn 0.3s ease-out;
+}
+
+@keyframes dropIn {
+    from {
+        transform: translateY(-400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.controls {
+    margin: 20px 0;
+}
+
+.reset-button {
+    padding: 12px 30px;
+    font-size: 1.1em;
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.reset-button:hover {
+    background-color: #c0392b;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.stats {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #ecf0f1;
+    border-radius: 10px;
+    min-width: 300px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stats h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.stats p {
+    margin: 8px 0;
+    font-size: 1.1em;
+    color: #34495e;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .game-board {
+        padding: 10px;
+    }
+
+    .cell, .drop-button {
+        width: 45px;
+        height: 45px;
+    }
+
+    .drop-button {
+        height: 35px;
+        font-size: 1em;
+    }
+}

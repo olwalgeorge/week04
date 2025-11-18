@@ -1,0 +1,171 @@
+@page "/board"
+@rendermode InteractiveServer
+
+<PageTitle>Connect Four</PageTitle>
+
+<div class="board">
+    <h1>Connect Four</h1>
+    
+    <div class="game-info">
+        <p>Current Player: <span class="player-indicator player-@CurrentPlayer">@CurrentPlayer</span></p>
+        @if (!string.IsNullOrEmpty(WinnerMessage))
+        {
+            <p class="winner-message">@WinnerMessage</p>
+        }
+    </div>
+
+    <div class="game-container">
+        <div class="game-board">
+            @for (int col = 0; col < 7; col++)
+            {
+                int currentCol = col;
+                <div class="column">
+                    <button class="drop-button" @onclick="() => PlayPiece(currentCol)" 
+                            disabled="@(!string.IsNullOrEmpty(WinnerMessage))">
+                        ⬇️
+                    </button>
+                    @for (int row = 0; row < 6; row++)
+                    {
+                        int currentRow = row;
+                        <div class="cell @GetCellClass(currentRow, currentCol)"></div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="reset-button" @onclick="ResetGame">New Game</button>
+    </div>
+
+    <div class="stats">
+        <h3>Game Statistics</h3>
+        <p>Player 1 Wins: @Player1Wins</p>
+        <p>Player 2 Wins: @Player2Wins</p>
+        <p>Total Games: @TotalGames</p>
+    </div>
+</div>
+
+@code {
+    private byte[,] GameBoard = new byte[6, 7];
+    private byte CurrentPlayer = 1;
+    private string WinnerMessage = string.Empty;
+    private int Player1Wins = 0;
+    private int Player2Wins = 0;
+    private int TotalGames = 0;
+
+    private void PlayPiece(int col)
+    {
+        if (!string.IsNullOrEmpty(WinnerMessage))
+            return;
+
+        // Find the lowest available row in the column
+        for (int row = 5; row >= 0; row--)
+        {
+            if (GameBoard[row, col] == 0)
+            {
+                GameBoard[row, col] = CurrentPlayer;
+                
+                // Check for winner
+                if (CheckForWinner(row, col))
+                {
+                    WinnerMessage = $"Player {CurrentPlayer} wins! 🎉";
+                    if (CurrentPlayer == 1)
+                        Player1Wins++;
+                    else
+                        Player2Wins++;
+                    TotalGames++;
+                }
+                else if (IsBoardFull())
+                {
+                    WinnerMessage = "It's a draw! 🤝";
+                    TotalGames++;
+                }
+                else
+                {
+                    // Switch player
+                    CurrentPlayer = (byte)(CurrentPlayer == 1 ? 2 : 1);
+                }
+                
+                return;
+            }
+        }
+    }
+
+    private bool CheckForWinner(int row, int col)
+    {
+        byte player = GameBoard[row, col];
+        
+        // Check horizontal
+        if (CheckDirection(row, col, 0, 1, player) || 
+            CheckDirection(row, col, 0, -1, player))
+            return true;
+
+        // Check vertical
+        if (CheckDirection(row, col, 1, 0, player) || 
+            CheckDirection(row, col, -1, 0, player))
+            return true;
+
+        // Check diagonal (top-left to bottom-right)
+        if (CheckDirection(row, col, 1, 1, player) || 
+            CheckDirection(row, col, -1, -1, player))
+            return true;
+
+        // Check diagonal (top-right to bottom-left)
+        if (CheckDirection(row, col, 1, -1, player) || 
+            CheckDirection(row, col, -1, 1, player))
+            return true;
+
+        return false;
+    }
+
+    private bool CheckDirection(int row, int col, int rowDir, int colDir, byte player)
+    {
+        int count = 1; // Count the current piece
+        
+        // Check in the positive direction
+        for (int i = 1; i < 4; i++)
+        {
+            int newRow = row + (rowDir * i);
+            int newCol = col + (colDir * i);
+            
+            if (newRow < 0 || newRow >= 6 || newCol < 0 || newCol >= 7)
+                break;
+            
+            if (GameBoard[newRow, newCol] == player)
+                count++;
+            else
+                break;
+        }
+        
+        return count >= 4;
+    }
+
+    private bool IsBoardFull()
+    {
+        for (int col = 0; col < 7; col++)
+        {
+            if (GameBoard[0, col] == 0)
+                return false;
+        }
+        return true;
+    }
+
+    private string GetCellClass(int row, int col)
+    {
+        byte value = GameBoard[row, col];
+        return value switch
+        {
+            1 => "player-1",
+            2 => "player-2",
+            _ => ""
+        };
+    }
+
+    private void ResetGame()
+    {
+        GameBoard = new byte[6, 7];
+        CurrentPlayer = 1;
+        WinnerMessage = string.Empty;
+    }
+}
